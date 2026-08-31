@@ -34,6 +34,10 @@
 # include <vector>
 # include <string>
 
+extern "C" {
+# include <bluetooth.h>
+}
+
 class NimBLEAddress;
 class NimBLEUUID;
 class NimBLERemoteService;
@@ -42,6 +46,8 @@ class NimBLEAdvertisedDevice;
 class NimBLEAttValue;
 class NimBLEClientCallbacks;
 class NimBLEConnInfo;
+struct PakBt;
+struct PakBtDevice;
 
 /**
  * @brief A model of a BLE client.
@@ -136,6 +142,7 @@ class NimBLEClient {
     enum ConnStatus : uint8_t { CONNECTED, DISCONNECTED, CONNECTING, DISCONNECTING };
 
     NimBLEClient(const NimBLEAddress& peerAddress);
+    NimBLEClient(const NimBLEAddress& peerAddress, struct PakBt* ctx, struct PakBtDevice* dev);
     ~NimBLEClient();
     NimBLEClient(const NimBLEClient&)            = delete;
     NimBLEClient& operator=(const NimBLEClient&) = delete;
@@ -143,6 +150,11 @@ class NimBLEClient {
     bool        retrieveServices(const NimBLEUUID* uuidFilter = nullptr);
     int         startConnectionAttempt(const ble_addr_t* peerAddr);
     static int  handleGapEvent(struct ble_gap_event* event, void* arg);
+    static int  onPakEvent(struct PakBt* ctx,
+                           enum PakBtEvent event,
+                           struct PakBtDevice* dev,
+                           struct PakGattCharacteristic* chr,
+                           void* arg);
     static void connectEstablishedTimerCb(struct ble_npl_event* event);
     void        startConnectEstablishedTimer(uint16_t connInterval);
     bool        completeConnectEstablished();
@@ -166,6 +178,9 @@ class NimBLEClient {
     ble_npl_callout                   m_connectEstablishedTimer{};
     bool                              m_connectCallbackPending;
     uint8_t                           m_connectFailRetryCount;
+
+    struct PakBt*       m_ctx{nullptr};
+    struct PakBtDevice* m_dev{nullptr};
 
 # if MYNEWT_VAL(BLE_EXT_ADV)
     uint8_t m_phyMask;
