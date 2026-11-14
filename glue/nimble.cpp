@@ -518,7 +518,7 @@ bool NimBLEClient::connect(const NimBLEAddress& address, bool deleteAttributes, 
     if (!m_ctx || !m_dev || m_connStatus == CONNECTED) {
         return false;
     }
-    if (pak_bt_device_connect(m_ctx, m_dev) != 0) {
+    if (pak_bt_device_connect(m_ctx, m_dev, PAK_BLOCK) != 0) {
         return false;
     }
     pak_bt_set_device_callback(m_ctx, m_dev, &NimBLEClient::onPakEvent, this);
@@ -1103,7 +1103,7 @@ NimBLEAttValue NimBLERemoteValueAttribute::readValue(time_t* timestamp) {
     if (timestamp) {
         *timestamp = time(nullptr);
     }
-    if (pak_bt_read_characteristic(chr->m_ctx, chr->m_chr, PAK_BT_BLOCK) != 0) {
+    if (pak_bt_read_characteristic(chr->m_ctx, chr->m_chr, PAK_BLOCK) != 0) {
         return NimBLEAttValue();
     }
     uint8_t buf[512];
@@ -1117,7 +1117,7 @@ bool NimBLERemoteValueAttribute::writeValue(const uint8_t* data, size_t length, 
         return false;
     }
     return pak_bt_write_characteristic(chr->m_ctx, chr->m_chr, data, (unsigned int)length,
-                                       response ? PAK_BT_BLOCK : PAK_BT_NO_BLOCK) == 0;
+                                       response ? PAK_BLOCK : PAK_NONBLOCK) == 0;
 }
 
 #endif /* BLE_ROLE_CENTRAL */
